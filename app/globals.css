@@ -1,0 +1,232 @@
+@import "tailwindcss";
+
+/*
+ * The portal uses one light theme (matches the approved design).
+ * `dark:` styles are tied to a `.dark` class that is never set, so the operating-system
+ * dark mode no longer changes the look.
+ */
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  color-scheme: light;
+  --background: #f8fafc; /* page canvas */
+  --foreground: #0f172a;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  overflow-x: clip; /* full-width decorative glows never cause sideways scrolling */
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-geist-sans), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  -webkit-font-smoothing: antialiased;
+}
+
+/*
+ * Tailwind v4 no longer gives buttons a pointer cursor. Restore it for everything clickable,
+ * and show "not allowed" for disabled controls.
+ */
+/* Not inside a cascade layer on purpose: unlayered rules always beat Tailwind's reset. */
+@media all {
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"],
+  [role="switch"],
+  select,
+  summary,
+  label[for],
+  input[type="checkbox"],
+  input[type="radio"],
+  a[href] {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+}
+
+/* Clear keyboard focus for accessibility */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 3px solid #0d9488;
+  outline-offset: 2px;
+}
+
+/* hide scrollbar on horizontal rows */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Soft pulse for the live-sync / available dots */
+@keyframes gentle-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.5;
+    transform: scale(1.15);
+  }
+}
+.pulse-dot {
+  animation: gentle-pulse 2.2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.fade-up {
+  animation: fade-up 0.35s ease both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pulse-dot,
+  .fade-up {
+    animation: none;
+  }
+}
+
+/* ---------- Hospital portal: hero, glass cards and motion ---------- */
+
+.portal-canvas {
+  position: relative;
+}
+.portal-canvas::before {
+  content: "";
+  position: absolute;
+  top: -120px;
+  left: 50%;
+  width: 100vw;
+  transform: translateX(-50%);
+  height: 620px;
+  pointer-events: none;
+  z-index: -1;
+  background:
+    radial-gradient(55% 60% at 15% 0%, rgba(20, 184, 166, 0.16), transparent 70%),
+    radial-gradient(45% 55% at 92% 8%, rgba(16, 185, 129, 0.13), transparent 70%);
+}
+
+.portal-hero {
+  background: linear-gradient(135deg, #0f766e 0%, #0d9488 55%, #10b981 100%);
+}
+.dark .portal-hero {
+  background: linear-gradient(135deg, #0b3b3a 0%, #0f5a57 55%, #0c6b52 100%);
+}
+
+.portal-blob {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(40px);
+  opacity: 0.35;
+  pointer-events: none;
+  animation: portal-float 9s ease-in-out infinite;
+}
+.portal-blob.a {
+  width: 220px;
+  height: 220px;
+  right: -40px;
+  top: -70px;
+  background: #5eead4;
+}
+.portal-blob.b {
+  width: 180px;
+  height: 180px;
+  left: 30%;
+  bottom: -90px;
+  background: #34d399;
+  animation-delay: -4s;
+}
+@keyframes portal-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-18px, 14px, 0) scale(1.12);
+  }
+}
+
+/* A number that changes "pops" once */
+@keyframes num-pop {
+  0% {
+    transform: scale(0.72);
+    opacity: 0.35;
+  }
+  60% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+  100% {
+    transform: none;
+  }
+}
+.num-pop {
+  display: inline-block;
+  animation: num-pop 0.38s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+
+/* Soft shine that passes over a card when it is touched */
+.portal-card {
+  position: relative;
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    border-color 0.25s ease;
+}
+.portal-card:hover {
+  transform: translateY(-3px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portal-blob,
+  .num-pop {
+    animation: none;
+  }
+  .portal-card,
+  .portal-card:hover {
+    transition: none;
+    transform: none;
+  }
+}
+
+/* Dropdown lists open with a quick fade and a small scale */
+@keyframes dd-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.dd-in {
+  animation: dd-in 0.14s ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dd-in {
+    animation: none;
+  }
+}
